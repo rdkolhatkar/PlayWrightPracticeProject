@@ -53,6 +53,18 @@ test ('Authentication pop-up Test', async () => {
   page.setExtraHTTPHeaders({'Authorization': authHeaderValue});
   page.goto("https://the-internet.herokuapp.com/basic_auth");
 
+ // Creating a custom function to handle btoa() process to encode the credentials in base64 and passing it in the 'Authorization' header
+ function btoa(str: string): string {
+    return Buffer.from(str, 'binary').toString('base64');
+  }
+
+
+ // Creating a custom function to handle authentication pop-ups in Playwright
+  async function handleAuthenticationPopUp(page: Page, username: string, password: string) {
+    const authHeader = 'Basic ' + Buffer.from(username + ':' + password).toString('base64');
+    await page.setExtraHTTPHeaders({'Authorization': authHeader});
+  }
+
   // Closing the browser contexts and the browser instance
   await context.close();
   await browser.close(); // As both the browser contexts are created from the same browser instance, we can close the browser instance after closing both the contexts. This will ensure that all resources are released properly.
